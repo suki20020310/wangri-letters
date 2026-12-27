@@ -3,6 +3,8 @@
 > **在原子化的社会里，鼓励每个人安静地和自己对话，从自我与时光中汲取力量。**
 > 写给过去与未来的自己，在随机的一天与曾经的自己重逢。
 
+> 📦 **直接下载安装**：点击 [**最新 Release 下载 APK**](https://github.com/suki20020310/wangri-letters/releases/latest) （GitHub 仓库：https://github.com/suki20020310/wangri-letters ）
+
 ![界面预览](docs/screenshots/preview.jpg)
 
 ---
