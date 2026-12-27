@@ -1,0 +1,40 @@
+# ===== 签名密钥与密码：绝不进入公开仓库 =====
+keystore/
+*.keystore
+*.jks
+app/android/key.properties
+**/key.properties
+
+# ===== 私人信件数据与备份包：绝不入库 =====
+*备份*.zip
+*.backup.zip
+user_letters/
+letter_images/
+*.db
+*.sqlite
+
+# ===== 本地运行与调试杂物 =====
+backups/
+archive_scripts/
+*.log
+*.apk
+_internal_*.md
+小米安装与使用说明.txt
+_internal_*
+
+# ===== 构建产物（各子目录 .gitignore 也会叠加生效） =====
+app/build/
+app/.dart_tool/
+app/android/.gradle/
+build/
+.idea/
+*.iml
+
+__pycache__/
+
+重新打包APK.bat
+
+下一步计划_*.md
+
+app/.flutter-plugins-dependencies
+app/.flutter-plugins
