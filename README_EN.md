@@ -1,4 +1,4 @@
-[中文](README.md) | **English**
+> 📖 This is the standalone English README. For the full bilingual page, see [README.md](README.md).
 
 # Dear Yesterday · 往日来信 (WangRi Letters)
 
