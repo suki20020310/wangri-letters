@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -22,21 +23,27 @@ class WangRiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '往日来信',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: AppColors.bg,
-        splashColor: AppColors.accent.withValues(alpha: 0.08),
-        highlightColor: Colors.transparent,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.accent,
-          surface: AppColors.bg,
-          primary: AppColors.accent,
-        ),
-      ),
-      home: const BootScreen(),
+    return ValueListenableBuilder<String>(
+      valueListenable: Lang.code,
+      builder: (context, langCode, _) {
+        return MaterialApp(
+          title: tr("往日来信"),
+          debugShowCheckedModeBanner: false,
+          locale: Locale(langCode),
+          theme: ThemeData(
+            useMaterial3: true,
+            scaffoldBackgroundColor: AppColors.bg,
+            splashColor: AppColors.accent.withOpacity(0.08),
+            highlightColor: Colors.transparent,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColors.accent,
+              surface: AppColors.bg,
+              primary: AppColors.accent,
+            ),
+          ),
+          home: const BootScreen(),
+        );
+      },
     );
   }
 }
@@ -59,13 +66,15 @@ class _BootScreenState extends State<BootScreen> {
 
   Future<void> _boot() async {
     await LetterDb.init();
+    final s = await LetterDb.loadSettings();
+    Lang.applyPref((s['app_lang'] as String?) ?? 'system');
     if (mounted) setState(() => _ready = true);
   }
 
   @override
   Widget build(BuildContext context) {
     if (_ready) return const MainShell();
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.bg,
       body: Center(
         child: Column(
@@ -73,9 +82,9 @@ class _BootScreenState extends State<BootScreen> {
           children: [
             WaxSeal(size: 86),
             SizedBox(height: 26),
-            Text('往日来信', style: TextStyle(fontFamily: kFontFamily, fontSize: 30, letterSpacing: 4, color: AppColors.ink)),
+            Text(tr("往日来信"), style: TextStyle(fontFamily: kFontFamily, fontSize: 30, letterSpacing: 4, color: AppColors.ink)),
             SizedBox(height: 10),
-            Text('正在拆开时光的封蜡…', style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: AppColors.muted)),
+            Text(tr("正在拆开时光的封蜡…"), style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: AppColors.muted)),
           ],
         ),
       ),
@@ -123,17 +132,17 @@ class _MainShellState extends State<MainShell> {
         child: BottomNavigationBar(
           currentIndex: _tabIndex,
           onTap: _switchTab,
-          backgroundColor: const Color(0xFFFBF7EF),
+          backgroundColor: Color(0xFFFBF7EF),
           selectedItemColor: AppColors.accent,
           unselectedItemColor: AppColors.muted,
           selectedFontSize: 12,
           unselectedFontSize: 12,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.edit_outlined), activeIcon: Icon(Icons.edit), label: '写信'),
-            BottomNavigationBarItem(icon: Icon(Icons.markunread_mailbox_outlined), activeIcon: Icon(Icons.markunread_mailbox), label: '信箱'),
-            BottomNavigationBarItem(icon: Icon(Icons.mail_outline), activeIcon: Icon(Icons.markunread_outlined), label: '拆信'),
+          items: [
+            BottomNavigationBarItem(icon: Icon(Icons.edit_outlined), activeIcon: Icon(Icons.edit), label: tr("写信")),
+            BottomNavigationBarItem(icon: Icon(Icons.markunread_mailbox_outlined), activeIcon: Icon(Icons.markunread_mailbox), label: tr("信箱")),
+            BottomNavigationBarItem(icon: Icon(Icons.mail_outline), activeIcon: Icon(Icons.markunread_outlined), label: tr("拆信")),
           ],
         ),
       ),

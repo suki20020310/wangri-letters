@@ -1,3 +1,5 @@
+import 'package:letters_app/data/cards_pool.dart';
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -118,7 +120,7 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
       if (res['fallback'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('满 $minDays 天的信还不够，先从可拆的信里抽一封给你', style: const TextStyle(fontSize: 12.5)),
+            content: Text(trp("满 {0} 天的信还不够，先从可拆的信里抽一封给你", [minDays]), style: const TextStyle(fontSize: 12.5)),
             backgroundColor: const Color(0xE632261C),
             behavior: SnackBarBehavior.floating,
           ),
@@ -137,8 +139,8 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
       if (mounted) _refreshPoolHint();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('没有可随机拆的信哦：检查是否有信被设为「不参与随机」或「藏起来」', style: TextStyle(fontSize: 12.5)),
+        SnackBar(
+          content: Text(tr("没有可随机拆的信哦：检查是否有信被设为「不参与随机」或「藏起来」"), style: TextStyle(fontSize: 12.5)),
           backgroundColor: Color(0xE632261C),
           behavior: SnackBarBehavior.floating,
         ),
@@ -155,9 +157,9 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('随缘拆信', style: TextStyle(fontFamily: kFontFamily, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 2)),
+          Text(tr("随缘拆信"), style: TextStyle(fontFamily: kFontFamily, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 2)),
           const SizedBox(height: 4),
-          const Text('在某个平常的日子，和过去的自己重逢', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+          Text(tr("在某个平常的日子，和过去的自己重逢"), style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
           const SizedBox(height: 36),
           Center(
             child: GestureDetector(
@@ -193,7 +195,7 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
                         // 信封左下小字
                         Positioned(
                           bottom: 24, left: 18,
-                          child: Text('To：未来的我', style: TextStyle(fontFamily: kFontFamily, fontSize: 13.5, color: const Color(0xFF8A7663).withValues(alpha: (1 - pullT).clamp(0.0, 1.0)))),
+                          child: Text(tr("To：未来的我"), style: TextStyle(fontFamily: kFontFamily, fontSize: 13.5, color: const Color(0xFF8A7663).withValues(alpha: (1 - pullT).clamp(0.0, 1.0)))),
                         ),
                         // 信封里的信纸预览
                         Positioned(
@@ -210,7 +212,7 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
                                   boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8, offset: Offset(0, 3))],
                                 ),
                                 padding: const EdgeInsets.all(14),
-                                child: const Text('Dear 未来的我\n\n当你拆开这封信的时候……', style: TextStyle(fontFamily: kFontFamily, fontSize: 13.5, color: Color(0xFF9A8773), height: 1.75)),
+                                child: Text(tr("Dear 未来的我\n\n当你拆开这封信的时候……"), style: TextStyle(fontFamily: kFontFamily, fontSize: 13.5, color: Color(0xFF9A8773), height: 1.75)),
                               ),
                             ),
                           ),
@@ -321,7 +323,7 @@ class _DrawPageState extends State<DrawPage> with SingleTickerProviderStateMixin
                   elevation: 3,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 ),
-                child: const Text('轻点火漆 · 拆一封信', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                child: Text(tr("轻点火漆 · 拆一封信"), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
               ),
             ),
           ),
@@ -410,7 +412,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
       _letter = next;
       _dirty = true;
     });
-    _toast(next.isStarred ? '已星标收藏这封信 ⭐' : '已取消星标');
+    _toast(next.isStarred ? tr("已星标收藏这封信 ⭐") : tr("已取消星标"));
   }
 
   Future<void> _openAddReplySheet() async {
@@ -427,9 +429,9 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('给过去的自己回一句', style: TextStyle(fontFamily: kFontFamily, fontSize: 21, color: AppColors.ink)),
+              Text(tr("给过去的自己回一句"), style: TextStyle(fontFamily: kFontFamily, fontSize: 21, color: AppColors.ink)),
               const SizedBox(height: 4),
-              Text('写于 ${diffDays(_letter.createdAt)} 天后的时光批注，会贴在这封信的信尾', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(trp("写于 {0} 天后的时光批注，会贴在这封信的信尾", [diffDays(_letter.createdAt)]), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -444,9 +446,9 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                   maxLines: 4,
                   minLines: 2,
                   style: const TextStyle(fontFamily: kFontFamily, fontSize: 16.5, height: 1.65, color: AppColors.ink),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: '比如：现在的我告诉你，那件事后来真的顺利过去啦…',
+                    hintText: tr("比如：现在的我告诉你，那件事后来真的顺利过去啦…"),
                     hintStyle: TextStyle(fontFamily: kFontFamily, fontSize: 14.5, color: Color(0xFFB7A794)),
                   ),
                 ),
@@ -462,7 +464,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                   ),
-                  child: const Text('贴在信尾 ✉️', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                  child: Text(tr("贴在信尾 ✉️"), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
                 ),
               ),
             ],
@@ -488,7 +490,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
       _letter = next;
       _dirty = true;
     });
-    _toast('时光回信已贴在信尾 ✉️');
+    _toast(tr("时光回信已贴在信尾 ✉️"));
   }
 
   Future<void> _deleteReply(LetterReply target) async {
@@ -497,13 +499,13 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('删掉这条回信？', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+        title: Text(tr("删掉这条回信？"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('留着', style: TextStyle(color: AppColors.muted))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr("留着"), style: TextStyle(color: AppColors.muted))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white),
-            child: const Text('删除'),
+            child: Text(tr("删除")),
           ),
         ],
       ),
@@ -527,12 +529,12 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
     final next = res['letter'] as Letter?;
     final minDays = (res['minDays'] as int?) ?? 7;
     if (next == null) {
-      _toast('其他可拆的信已经都在这啦（或都被设为封存）');
+      _toast(tr("其他可拆的信已经都在这啦（或都被设为封存）"));
       return;
     }
     if (mounted) {
       setState(() => _letter = next);
-      if (res['fallback'] == true) _toast('满 $minDays 天的信不多，先从这些可拆的信里抽');
+      if (res['fallback'] == true) _toast(trp("满 {0} 天的信不多，先从这些可拆的信里抽", [minDays]));
     }
   }
 
@@ -542,14 +544,14 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('删掉这封信？', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
-        content: const Text('删掉后就不能再打开了。如果里面有舍不得的话，建议先去邮箱备份一下。', style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
+        title: Text(tr("删掉这封信？"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+        content: Text(tr("删掉后就不能再打开了。如果里面有舍不得的话，建议先去邮箱备份一下。"), style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('留着', style: TextStyle(color: AppColors.muted))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr("留着"), style: TextStyle(color: AppColors.muted))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white),
-            child: const Text('确认删除'),
+            child: Text(tr("确认删除")),
           ),
         ],
       ),
@@ -572,8 +574,8 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
     if (_letter.kind == 'card') {
       final c = Color((_letter.extra['card_color'] as int?) ?? 0xFFC9795B);
       final emoji = (_letter.extra['card_emoji'] as String?) ?? '🎴';
-      final title = (_letter.extra['card_title'] as String?) ?? '灵感卡片';
-      final prompt = (_letter.extra['card_prompt'] as String?) ?? '';
+      final title = displayCardTitle(_letter.extra);
+      final prompt = displayCardPrompt(_letter.extra);
       contentWidgets.add(StaggeredItem(
         key: ValueKey('${_letter.id}_$staggerIndex'),
         index: staggerIndex++,
@@ -601,7 +603,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
 
     // 2. 奇怪的感觉标签云
     if (_letter.kind == 'mood_piece') {
-      final tags = (_letter.extra['tags'] as List?)?.cast<String>() ?? const [];
+      final tags = localizedStoredTags((_letter.extra['tags'] as List?)?.cast<String>() ?? const []);
       if (tags.isNotEmpty) {
         const tagColors = [Color(0xFFF7E6D2), Color(0xFFF7DFE0), Color(0xFFE6F0E4), Color(0xFFE5EAF5), Color(0xFFF3ECDA)];
         contentWidgets.add(StaggeredItem(
@@ -612,7 +614,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('那天的一种奇怪感觉，像——', style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: AppColors.muted)),
+                Text(tr("那天的一种奇怪感觉，像——"), style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: AppColors.muted)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -665,7 +667,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                     height: 120,
                     alignment: Alignment.center,
                     color: const Color(0xFFF0E8DA),
-                    child: const Text('图片文件未找到', style: TextStyle(color: AppColors.muted)),
+                    child: Text(tr("图片文件未找到"), style: TextStyle(color: AppColors.muted)),
                   ),
                 ),
               ),
@@ -688,10 +690,10 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
         backgroundColor: AppColors.bg,
         elevation: 0,
         foregroundColor: AppColors.ink,
-        title: Text(widget.fromDraw ? '这封来自往日的信' : '往日来信', style: const TextStyle(fontFamily: kFontFamily, fontSize: 18)),
+        title: Text(widget.fromDraw ? tr("这封来自往日的信") : tr("往日来信"), style: const TextStyle(fontFamily: kFontFamily, fontSize: 18)),
         actions: [
           IconButton(
-            tooltip: _letter.isStarred ? '取消星标' : '星标收藏',
+            tooltip: _letter.isStarred ? tr("取消星标") : tr("星标收藏"),
             onPressed: _toggleStar,
             icon: Icon(
               _letter.isStarred ? Icons.star_rounded : Icons.star_border_rounded,
@@ -699,7 +701,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
               size: 23,
             ),
           ),
-          IconButton(tooltip: '删除这封信', onPressed: _confirmDelete, icon: const Icon(Icons.delete_outline, color: AppColors.muted, size: 21)),
+          IconButton(tooltip: tr("删除这封信"), onPressed: _confirmDelete, icon: const Icon(Icons.delete_outline, color: AppColors.muted, size: 21)),
         ],
       ),
       body: SingleChildScrollView(
@@ -727,7 +729,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text('${fmtDate(_letter.createdAt)} · ${fmtTime(_letter.createdAt)}', style: const TextStyle(fontFamily: kFontFamily, fontSize: 14.5, color: Color(0xFF6E5C4B))),
-                          Text('${_letter.moodIcon} ${_letter.moodText}', style: const TextStyle(fontSize: 12, color: AppColors.accent)),
+                          Text('${_letter.moodIcon} ${moodLabel(_letter.moodIcon, _letter.moodText)}', style: const TextStyle(fontSize: 12, color: AppColors.accent)),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -736,7 +738,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: Text(
-                          _letter.kind == 'card' ? '—— 来自那天的一次抽卡' : '—— 过去的你 敬上',
+                          _letter.kind == 'card' ? tr("—— 来自那天的一次抽卡") : tr("—— 过去的你 敬上"),
                           style: const TextStyle(fontFamily: kFontFamily, color: Color(0xFF8D7966), fontSize: 14.5),
                         ),
                       ),
@@ -762,26 +764,26 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        replies.isEmpty ? '时光回信' : '时光回信（${replies.length}）',
+                        replies.isEmpty ? tr("时光回信") : trp("时光回信（{0}）", [replies.length]),
                         style: const TextStyle(fontFamily: kFontFamily, fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink),
                       ),
                       TextButton.icon(
                         onPressed: _openAddReplySheet,
                         icon: const Icon(Icons.edit_note, size: 17, color: AppColors.accent),
-                        label: const Text('给过去的自己回一句', style: TextStyle(fontSize: 12.5, color: AppColors.accent)),
+                        label: Text(tr("给过去的自己回一句"), style: TextStyle(fontSize: 12.5, color: AppColors.accent)),
                         style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4)),
                       ),
                     ],
                   ),
                   if (replies.isEmpty)
-                    const Text(
-                      '重读这封信时如果有新感触，可以在信尾留一句给过去自己的回信。',
+                    Text(
+                      tr("重读这封信时如果有新感触，可以在信尾留一句给过去自己的回信。"),
                       style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.5),
                     )
                   else
                     ...replies.map((r) {
                       final gapDays = ((r.createdAt - _letter.createdAt) / 86400000).floor();
-                      final gapLabel = gapDays <= 0 ? '当天回信' : '$gapDays 天后的回信';
+                      final gapLabel = gapDays <= 0 ? tr("当天回信") : trp("{0} 天后的回信", [gapDays]);
                       return Container(
                         width: double.infinity,
                         margin: const EdgeInsets.only(top: 10),
@@ -829,7 +831,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                     ),
-                    child: Text(widget.fromDraw ? '去邮箱看看' : '返回邮箱', style: const TextStyle(fontSize: 14)),
+                    child: Text(widget.fromDraw ? tr("去邮箱看看") : tr("返回邮箱"), style: const TextStyle(fontSize: 14)),
                   ),
                 ),
                 if (widget.fromDraw) ...[
@@ -844,7 +846,7 @@ class _ReadLetterPageState extends State<ReadLetterPage> {
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                       ),
-                      child: const Text('再拆一封 🎲', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      child: Text(tr("再拆一封 🎲"), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],

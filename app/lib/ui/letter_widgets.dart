@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -187,8 +188,8 @@ Future<void> showImageLightbox(BuildContext context, String imagePath) {
                     child: Image.file(
                       File(imagePath),
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text(
-                        '图片文件未找到',
+                      errorBuilder: (_, __, ___) => Text(
+                        tr("图片文件未找到"),
                         style: TextStyle(color: Colors.white70),
                       ),
                     ),

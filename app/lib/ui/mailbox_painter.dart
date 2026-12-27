@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -10,6 +11,9 @@ class MailboxSkin {
   final Color mainColor;
   final Color trayColor;
 
+  String get displayName => tr(name);
+  String get displayDesc => tr(desc);
+
   const MailboxSkin({
     required this.id,
     required this.name,
@@ -20,35 +24,35 @@ class MailboxSkin {
   });
 }
 
-const List<MailboxSkin> kMailboxSkins = [
+List<MailboxSkin> kMailboxSkins = [
   MailboxSkin(
     id: 'red_postbox',
-    name: '复古红邮筒',
-    desc: '经典圆顶红邮筒，盖上火漆投进去，像寄往一个很远的年代',
+    name: tr("复古红邮筒"),
+    desc: tr("经典圆顶红邮筒，盖上火漆投进去，像寄往一个很远的年代"),
     icon: Icons.local_post_office,
     mainColor: Color(0xFFB84435),
     trayColor: Color(0xFFF1E6D5),
   ),
   MailboxSkin(
     id: 'wood_cream',
-    name: '奶油白橡木信箱',
-    desc: '挂在窗台下的小木屋信箱，阳光晒过木头暖暖的',
+    name: tr("奶油白橡木信箱"),
+    desc: tr("挂在窗台下的小木屋信箱，阳光晒过木头暖暖的"),
     icon: Icons.home_outlined,
     mainColor: Color(0xFFE8D8BE),
     trayColor: Color(0xFFEFE4D0),
   ),
   MailboxSkin(
     id: 'forest_green',
-    name: '森系绿铁皮邮筒',
-    desc: '邮差绿铁箱配黄铜小锁扣，安安静静替你守住心事',
+    name: tr("森系绿铁皮邮筒"),
+    desc: tr("邮差绿铁箱配黄铜小锁扣，安安静静替你守住心事"),
     icon: Icons.lock_outline,
     mainColor: Color(0xFF3E6B56),
     trayColor: Color(0xFFE7EBE2),
   ),
   MailboxSkin(
     id: 'sakura_pink',
-    name: '樱花粉铁艺邮箱',
-    desc: '淡粉金属小邮箱，连等待回信都变得软乎乎的',
+    name: tr("樱花粉铁艺邮箱"),
+    desc: tr("淡粉金属小邮箱，连等待回信都变得软乎乎的"),
     icon: Icons.favorite_border,
     mainColor: Color(0xFFE9A8B4),
     trayColor: Color(0xFFF7ECEC),
@@ -139,7 +143,7 @@ class _MailboxPainter extends CustomPainter {
     // 白色铭牌框
     final platePaint = Paint()..color = const Color(0xFFF7EEDB);
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, h * 0.66), width: bodyW * 0.56, height: h * 0.17), const Radius.circular(5)), platePaint);
-    _text(canvas, Offset(cx, h * 0.66 - 2), '往日来信', 11, const Color(0xFF9B372B), bold: true);
+    _text(canvas, Offset(cx, h * 0.66 - 2), tr("往日来信"), 11, const Color(0xFF9B372B), bold: true);
     _text(canvas, Offset(cx, h * 0.66 + 10), 'POST', 8.5, const Color(0xFF9B372B));
 
     // 门把圆钮
@@ -191,7 +195,7 @@ class _MailboxPainter extends CustomPainter {
 
     // 小挂牌
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, bodyTop + 56), width: 44, height: 30), const Radius.circular(6)), Paint()..color = const Color(0xFF8B6545));
-    _text(canvas, Offset(cx, bodyTop + 56), '信', 16, const Color(0xFFF7EEDB));
+    _text(canvas, Offset(cx, bodyTop + 56), tr("信"), 16, const Color(0xFFF7EEDB));
   }
 
   void _drawGreenBox(Canvas canvas, double w, double h, double cx) {
@@ -226,7 +230,7 @@ class _MailboxPainter extends CustomPainter {
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, h * 0.62), width: 28, height: 30), const Radius.circular(5)), brass);
     canvas.drawCircle(Offset(cx, h * 0.615), 3, Paint()..color = const Color(0xFF5D4420));
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, h * 0.78), width: bodyW * 0.52, height: 20), const Radius.circular(4)), brass);
-    _text(canvas, Offset(cx, h * 0.78), '铁皮信箱', 10, const Color(0xFF2D503E), bold: true);
+    _text(canvas, Offset(cx, h * 0.78), tr("铁皮信箱"), 10, const Color(0xFF2D503E), bold: true);
   }
 
   void _drawPinkBox(Canvas canvas, double w, double h, double cx) {

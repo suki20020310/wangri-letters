@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'package:flutter/material.dart';
 
 class AppColors {
@@ -96,46 +97,70 @@ const List<String> kPresetStickers = [
 
 String fmtDate(int ts) {
   final d = DateTime.fromMillisecondsSinceEpoch(ts);
+  if (Lang.isEn) return '${kMonthsEnShort[d.month - 1]} ${d.day}, ${d.year}';
   return '${d.year}年${d.month}月${d.day}日';
 }
 
 String fmtTime(int ts) {
   final d = DateTime.fromMillisecondsSinceEpoch(ts);
-  final h = d.hour.toString().padLeft(2, '0');
-  final m = d.minute.toString().padLeft(2, '0');
-  return '$h:$m';
+  return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
 int diffDays(int ts) {
-  final diff = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ts));
-  final days = diff.inDays;
+  final days = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ts)).inDays;
   return days < 0 ? 0 : days;
+}
+
+String tplLabel(String id) {
+  if (!Lang.isEn) return tplById(id).name;
+  switch (id) {
+    case 'plain': return 'Ivory Letter';
+    case 'cream': return 'Warm Cream';
+    case 'pink': return 'Blush Pink';
+    case 'snowCard': return 'First Snow Card';
+    case 'cloudCard': return 'Cloud Meadow Card';
+    case 'roseCard': return 'Sunlit Rose Card';
+    case 'veilCloud': return 'Cloud Veil';
+    case 'veilSnow': return 'Snow Veil';
+    default: return tplById(id).name;
+  }
+}
+
+String moodLabel(String icon, String zhText) {
+  if (!Lang.isEn) return zhText;
+  switch (icon) {
+    case '☀️': return 'Sunny';
+    case '🌧️': return 'Rainy';
+    case '🌙': return 'Night';
+    case '🍃': return 'Breezy';
+    case '☕': return 'Warm';
+    case '✨': return 'Sparkle';
+    case '🥹': return 'Moved';
+    case '🌷': return 'Little Joy';
+    default: return zhText;
+  }
 }
 
 String eraPhrase(int ts) {
   final d = DateTime.fromMillisecondsSinceEpoch(ts);
   final m = d.month;
   final h = d.hour;
-  final String season;
-  if (m == 12 || m <= 2) {
-    season = '冬天';
-  } else if (m <= 5) {
-    season = '春天';
-  } else if (m <= 8) {
-    season = '夏天';
-  } else {
-    season = '秋天';
+  if (Lang.isEn) {
+    final season = (m == 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
+    String tod = 'night';
+    if (h >= 5 && h < 10) tod = 'morning';
+    else if (h >= 10 && h < 14) tod = 'afternoon';
+    else if (h >= 14 && h < 18) tod = 'dusk';
+    else if (h >= 23 || h < 5) tod = 'late night';
+    final days = diffDays(ts);
+    return 'Written $days ${days == 1 ? 'day' : 'days'} ago · a $season $tod';
   }
+  final season = (m == 12 || m <= 2) ? '冬天' : (m <= 5 ? '春天' : (m <= 8 ? '夏天' : '秋天'));
   String tod = '夜晚';
-  if (h >= 5 && h < 10) {
-    tod = '清晨';
-  } else if (h >= 10 && h < 14) {
-    tod = '午后';
-  } else if (h >= 14 && h < 18) {
-    tod = '黄昏';
-  } else if (h >= 23 || h < 5) {
-    tod = '深夜';
-  }
+  if (h >= 5 && h < 10) tod = '清晨';
+  else if (h >= 10 && h < 14) tod = '午后';
+  else if (h >= 14 && h < 18) tod = '黄昏';
+  else if (h >= 23 || h < 5) tod = '深夜';
   return '写于 ${diffDays(ts)} 天前 · 那个$season$tod';
 }
 

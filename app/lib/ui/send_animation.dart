@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -127,7 +128,7 @@ class _SendRitualPageState extends State<_SendRitualPage> with SingleTickerProvi
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(widget.cardTitle.isEmpty ? '往日来信' : widget.cardTitle, style: const TextStyle(fontFamily: kFontFamily, fontSize: 18, color: AppColors.ink)),
+                                        Text(widget.cardTitle.isEmpty ? tr("往日来信") : widget.cardTitle, style: const TextStyle(fontFamily: kFontFamily, fontSize: 18, color: AppColors.ink)),
                                         const SizedBox(height: 14),
                                         ...List.generate(5, (_) => Container(margin: const EdgeInsets.only(bottom: 12), height: 3, width: 140, color: const Color(0x224A3A2A))),
                                       ],
@@ -162,9 +163,9 @@ class _SendRitualPageState extends State<_SendRitualPage> with SingleTickerProvi
                                       ),
                                     ),
                                     // 信封底部小字
-                                    const Positioned(
+                                    Positioned(
                                       bottom: 12, left: 18,
-                                      child: Text('To：未来的我', style: TextStyle(fontFamily: kFontFamily, fontSize: 12, color: Color(0xFF8C7862))),
+                                      child: Text(tr("To：未来的我"), style: TextStyle(fontFamily: kFontFamily, fontSize: 12, color: Color(0xFF8C7862))),
                                     ),
                                     // 火漆扩散光圈
                                     if (rippleT > 0 && rippleT < 1)

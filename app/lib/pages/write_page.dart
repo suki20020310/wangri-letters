@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -193,7 +194,7 @@ class WritePageState extends State<WritePage> {
       });
       if (_hasContent) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showSnack('已帮你恢复上次未寄出的草稿 ✍️');
+          if (mounted) _showSnack(tr("已帮你恢复上次未寄出的草稿 ✍️"));
         });
       }
     } finally {
@@ -264,7 +265,7 @@ class WritePageState extends State<WritePage> {
       _blocks.add(nb);
     });
     _scheduleDraftSave();
-    _showSnack('已把图片贴进信里 🖼️');
+    _showSnack(tr("已把图片贴进信里 🖼️"));
   }
 
   void _addExtraPhotos(List<String> names) {
@@ -272,7 +273,7 @@ class WritePageState extends State<WritePage> {
       _extraPhotos.addAll(names);
     });
     _scheduleDraftSave();
-    _showSnack('照片已贴好，不写文字也可以直接寄出 📷');
+    _showSnack(tr("照片已贴好，不写文字也可以直接寄出 📷"));
   }
 
   Future<void> _pickFromGallery({required bool toExtra}) async {
@@ -289,7 +290,7 @@ class WritePageState extends State<WritePage> {
         _insertImagesToBlocks(names);
       }
     } catch (e) {
-      _showSnack('选图失败：$e');
+      _showSnack(trp("选图失败：{0}", [e]));
     }
   }
 
@@ -309,12 +310,12 @@ class WritePageState extends State<WritePage> {
       }
     } on PlatformException catch (e) {
       if (e.code.toLowerCase().contains('denied') || e.code.toLowerCase().contains('permission')) {
-        _showSnack('相机权限没开哦：在手机「设置 → 应用 → 往日来信 → 权限」里允许相机，或在相册插图');
+        _showSnack(tr("相机权限没开哦：在手机「设置 → 应用 → 往日来信 → 权限」里允许相机，或在相册插图"));
       } else {
-        _showSnack('拍照未完成：${e.message ?? e.code}');
+        _showSnack(trp("拍照未完成：{0}", [e.message ?? e.code]));
       }
     } catch (_) {
-      _showSnack('已取消拍照');
+      _showSnack(tr("已取消拍照"));
     }
   }
 
@@ -346,7 +347,7 @@ class WritePageState extends State<WritePage> {
 
   void _randomFeelings() {
     HapticFeedback.selectionClick();
-    final shuffled = List<String>.from(kFeelingTags)..shuffle(_random);
+    final shuffled = List<String>.from(localizedFeelings())..shuffle(_random);
     setState(() {
       _selectedTags.clear();
       _selectedTags.addAll(shuffled.take(3));
@@ -361,24 +362,24 @@ class WritePageState extends State<WritePage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('写一个自己的感觉词', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+        title: Text(tr("写一个自己的感觉词"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           maxLength: 18,
           style: const TextStyle(fontFamily: kFontFamily, fontSize: 16, color: AppColors.ink),
-          decoration: const InputDecoration(
-            hintText: '比如：像烤焦的吐司边',
+          decoration: InputDecoration(
+            hintText: tr("比如：像烤焦的吐司边"),
             hintStyle: TextStyle(fontFamily: kFontFamily, color: Color(0xFFB7A794)),
           ),
           onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('算了', style: TextStyle(color: AppColors.muted))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr("算了"), style: TextStyle(color: AppColors.muted))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white),
-            child: const Text('放进去'),
+            child: Text(tr("放进去")),
           ),
         ],
       ),
@@ -407,19 +408,19 @@ class WritePageState extends State<WritePage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('设置未来启封日期', style: TextStyle(fontFamily: kFontFamily, fontSize: 21, color: AppColors.ink)),
+                Text(tr("设置未来启封日期"), style: TextStyle(fontFamily: kFontFamily, fontSize: 21, color: AppColors.ink)),
                 const SizedBox(height: 4),
-                const Text('设了日期后，这封信会封存到那天再启封（也不会提前被随机拆到）', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(tr("设了日期后，这封信会封存到那天再启封（也不会提前被随机拆到）"), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _unlockOptionChip(ctx, '随时可拆（默认）', null),
-                    _unlockOptionChip(ctx, '7 天后', DateTime(now.year, now.month, now.day + 7)),
-                    _unlockOptionChip(ctx, '1 个月后', DateTime(now.year, now.month + 1, now.day)),
-                    _unlockOptionChip(ctx, '半年后', DateTime(now.year, now.month + 6, now.day)),
-                    _unlockOptionChip(ctx, '1 年后', DateTime(now.year + 1, now.month, now.day)),
+                    _unlockOptionChip(ctx, tr("随时可拆（默认）"), null),
+                    _unlockOptionChip(ctx, tr("7 天后"), DateTime(now.year, now.month, now.day + 7)),
+                    _unlockOptionChip(ctx, tr("1 个月后"), DateTime(now.year, now.month + 1, now.day)),
+                    _unlockOptionChip(ctx, tr("半年后"), DateTime(now.year, now.month + 6, now.day)),
+                    _unlockOptionChip(ctx, tr("1 年后"), DateTime(now.year + 1, now.month, now.day)),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -443,7 +444,7 @@ class WritePageState extends State<WritePage> {
                       }
                     },
                     icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                    label: const Text('自选一个未来的日期…'),
+                    label: Text(tr("自选一个未来的日期…")),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.accent,
                       side: const BorderSide(color: AppColors.accent),
@@ -493,14 +494,14 @@ class WritePageState extends State<WritePage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('清空当前草稿？', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
-        content: const Text('还没寄出的文字和图片都会清空，换一张全新的信纸。', style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
+        title: Text(tr("清空当前草稿？"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+        content: Text(tr("还没寄出的文字和图片都会清空，换一张全新的信纸。"), style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('继续写', style: TextStyle(color: AppColors.muted))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr("继续写"), style: TextStyle(color: AppColors.muted))),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white),
-            child: const Text('确认清空'),
+            child: Text(tr("确认清空")),
           ),
         ],
       ),
@@ -527,7 +528,7 @@ class WritePageState extends State<WritePage> {
       _showImgPicker = false;
     });
     LetterDb.clearDraft().then((_) => LetterDb.cleanupUnusedImages());
-    if (notify) _showSnack('已换一张干净信纸');
+    if (notify) _showSnack(tr("已换一张干净信纸"));
   }
 
   Future<void> _sealAndSave() async {
@@ -547,14 +548,14 @@ class WritePageState extends State<WritePage> {
         }
       }
       if (out.isEmpty) {
-        _showSnack('哪怕一张照片、或去抽张灵感卡都好，不用空手封哦');
+        _showSnack(tr("哪怕一张照片、或去抽张灵感卡都好，不用空手封哦"));
         return;
       }
     } else if (_modeIndex == 1) {
       kind = 'card';
       if (_pickedCard == null) {
         _drawCard();
-        _showSnack('先帮你抽好了一张灵感卡，喜欢就可以直接封好寄出！');
+        _showSnack(tr("先帮你抽好了一张灵感卡，喜欢就可以直接封好寄出！"));
         return;
       }
       extra = {
@@ -575,7 +576,7 @@ class WritePageState extends State<WritePage> {
       kind = 'mood_piece';
       final note = _extraNoteCtrl.text.trim();
       if (_selectedTags.isEmpty && note.isEmpty && _extraPhotos.isEmpty) {
-        _showSnack('点一两个感觉标签、或随手拍张照片就能寄，不必写出完整句子');
+        _showSnack(tr("点一两个感觉标签、或随手拍张照片就能寄，不必写出完整句子"));
         return;
       }
       extra = {'tags': List<String>.from(_selectedTags)};
@@ -610,14 +611,14 @@ class WritePageState extends State<WritePage> {
     await LetterDb.insertLetter(letter);
     final isLocked = letter.isTimeLocked;
     _resetEditor(notify: false);
-    _showSnack(isLocked ? '定时信已封存，静待 ${fmtDate(letter.unlockAt!)} 启封 ⏳' : '信件已封好，投进你的邮箱了 📮');
+    _showSnack(isLocked ? trp("定时信已封存，静待 {0} 启封 ⏳", [fmtDate(letter.unlockAt!)]) : tr("信件已封好，投进你的邮箱了 📮"));
     widget.onSaved();
   }
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    const weeks = ['一', '二', '三', '四', '五', '六', '日'];
+    final weeks = Lang.isEn ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["一", "二", "三", "四", "五", "六", "日"];
     final weekStr = weeks[now.weekday - 1];
 
     return SingleChildScrollView(
@@ -632,9 +633,9 @@ class WritePageState extends State<WritePage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('记一点今天', style: TextStyle(fontFamily: kFontFamily, fontSize: 27, fontWeight: FontWeight.w600, letterSpacing: 2)),
+                  Text(tr("记一点今天"), style: TextStyle(fontFamily: kFontFamily, fontSize: 27, fontWeight: FontWeight.w600, letterSpacing: 2)),
                   const SizedBox(height: 4),
-                  Text('${now.month}月${now.day}日 · 星期$weekStr · 不强迫写字，想怎么记都行', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                  Text(trp("{0}月{1}日 · 星期{2} · 不强迫写字，想怎么记都行", [now.month, now.day, weekStr]), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                 ],
               ),
               OutlinedButton(
@@ -646,7 +647,7 @@ class WritePageState extends State<WritePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
-                child: const Text('清空', style: TextStyle(fontSize: 12)),
+                child: Text(tr("清空"), style: TextStyle(fontSize: 12)),
               ),
             ],
           ),
@@ -657,9 +658,9 @@ class WritePageState extends State<WritePage> {
             decoration: BoxDecoration(color: const Color(0xFFECE3D3), borderRadius: BorderRadius.circular(24)),
             child: Row(
               children: [
-                _modeTab(0, '✍️ 写信'),
-                _modeTab(1, '🃏 抽张卡'),
-                _modeTab(2, '🫧 奇怪的感觉'),
+                _modeTab(0, tr("✍️ 写信")),
+                _modeTab(1, tr("🃏 抽张卡")),
+                _modeTab(2, tr("🫧 奇怪的感觉")),
               ],
             ),
           ),
@@ -670,7 +671,7 @@ class WritePageState extends State<WritePage> {
             runSpacing: 7,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('此刻心情：', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(tr("此刻心情："), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ...kMoods.map((m) {
                 final active = m.text == _mood.text;
                 return GestureDetector(
@@ -686,7 +687,7 @@ class WritePageState extends State<WritePage> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: active ? AppColors.accent : AppColors.line),
                     ),
-                    child: Text('${m.icon} ${m.text}', style: TextStyle(fontSize: 12, color: active ? AppColors.accent : const Color(0xFF6B5B4C))),
+                    child: Text('${m.icon} ${moodLabel(m.icon, m.text)}', style: TextStyle(fontSize: 12, color: active ? AppColors.accent : const Color(0xFF6B5B4C))),
                   ),
                 );
               }),
@@ -757,7 +758,7 @@ class WritePageState extends State<WritePage> {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: active ? AppColors.accent : AppColors.line),
               ),
-              child: Text(t.name, style: TextStyle(fontSize: 12.5, color: active ? Colors.white : AppColors.muted)),
+              child: Text(tplLabel(t.id), style: TextStyle(fontSize: 12.5, color: active ? Colors.white : AppColors.muted)),
             ),
           );
         },
@@ -775,7 +776,7 @@ class WritePageState extends State<WritePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(fmtDate(DateTime.now().millisecondsSinceEpoch), style: const TextStyle(fontFamily: kFontFamily, fontSize: 15, color: Color(0xFF6E5C4B))),
-              Text('${_mood.icon} ${_mood.text}', style: const TextStyle(fontSize: 12, color: AppColors.accent)),
+              Text('${_mood.icon} ${moodLabel(_mood.icon, _mood.text)}', style: const TextStyle(fontSize: 12, color: AppColors.accent)),
             ],
           ),
           const SizedBox(height: 10),
@@ -785,17 +786,17 @@ class WritePageState extends State<WritePage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _toolChip('📷 拍照', () => _takePhoto(toExtra: false)),
-              _toolChip('🖼️ 相册插图', () => _pickFromGallery(toExtra: false)),
-              _toolChip('🌷 美图贴纸', () => setState(() {
+              _toolChip(tr("📷 拍照"), () => _takePhoto(toExtra: false)),
+              _toolChip(tr("🖼️ 相册插图"), () => _pickFromGallery(toExtra: false)),
+              _toolChip(tr("🌷 美图贴纸"), () => setState(() {
                 _showImgPicker = !_showImgPicker;
                 _showEmoji = false;
               })),
-              _toolChip('😊 表情', () => setState(() {
+              _toolChip(tr("😊 表情"), () => setState(() {
                 _showEmoji = !_showEmoji;
                 _showImgPicker = false;
               })),
-              _toolChip('✍️ 分段', _addParagraph),
+              _toolChip(tr("✍️ 分段"), _addParagraph),
             ],
           ),
           if (_showEmoji) ...[
@@ -833,7 +834,7 @@ class WritePageState extends State<WritePage> {
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
-                    hintText: idx == 0 ? '写点什么吧；不想写字，下面还有抽卡和拍照…' : '',
+                    hintText: idx == 0 ? tr("写点什么吧；不想写字，下面还有抽卡和拍照…") : '',
                     hintStyle: const TextStyle(fontFamily: kFontFamily, fontSize: 17, color: Color(0xFFB7A794)),
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                   ),
@@ -897,16 +898,16 @@ class WritePageState extends State<WritePage> {
                 gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFCF7EC), Color(0xFFF2E5D0)]),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: const Color(0xFFDCCBB2)),
-                boxShadow: const [BoxShadow(color: Color(0x14624A2D), blurRadius: 20, offset: Offset(0, 8))],
+                boxShadow: [BoxShadow(color: Color(0x14624A2D), blurRadius: 20, offset: Offset(0, 8))],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   Text('🎴', style: TextStyle(fontSize: 52)),
                   SizedBox(height: 14),
-                  Text('抽一张今日灵感卡', style: TextStyle(fontFamily: kFontFamily, fontSize: 22, color: AppColors.ink)),
+                  Text(tr("抽一张今日灵感卡"), style: TextStyle(fontFamily: kFontFamily, fontSize: 22, color: AppColors.ink)),
                   SizedBox(height: 6),
-                  Text('抽到就直接能寄 · 一个字不写也可以', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                  Text(tr("抽到就直接能寄 · 一个字不写也可以"), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -930,11 +931,11 @@ class WritePageState extends State<WritePage> {
                 children: [
                   Text(card.emoji, style: const TextStyle(fontSize: 46)),
                   const SizedBox(height: 10),
-                  Text(card.title, style: TextStyle(fontFamily: kFontFamily, fontSize: 24, fontWeight: FontWeight.w600, color: Color(card.color).withValues(alpha: 0.95))),
+                  Text(card.displayTitle, style: TextStyle(fontFamily: kFontFamily, fontSize: 24, fontWeight: FontWeight.w600, color: Color(card.color).withValues(alpha: 0.95))),
                   const SizedBox(height: 14),
                   Container(width: 40, height: 1.5, color: Color(card.color).withValues(alpha: 0.4)),
                   const SizedBox(height: 14),
-                  Text(card.prompt, textAlign: TextAlign.center, style: const TextStyle(fontFamily: kFontFamily, fontSize: 17.5, height: 1.75, color: AppColors.ink)),
+                  Text(card.displayPrompt, textAlign: TextAlign.center, style: const TextStyle(fontFamily: kFontFamily, fontSize: 17.5, height: 1.75, color: AppColors.ink)),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -942,7 +943,7 @@ class WritePageState extends State<WritePage> {
                       OutlinedButton.icon(
                         onPressed: _drawCard,
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('换一张', style: TextStyle(fontSize: 12.5)),
+                        label: Text(tr("换一张"), style: TextStyle(fontSize: 12.5)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.muted,
                           side: const BorderSide(color: AppColors.line),
@@ -957,9 +958,9 @@ class WritePageState extends State<WritePage> {
             ),
           ),
         const SizedBox(height: 14),
-        _optionalExtraBox(toExtra: true, hint: '想顺着这张卡多写两句吗？（完全可空，不写也能寄）'),
+        _optionalExtraBox(toExtra: true, hint: tr("想顺着这张卡多写两句吗？（完全可空，不写也能寄）")),
         const SizedBox(height: 14),
-        _sendButton(label: '把这张卡封好寄出 🎴'),
+        _sendButton(label: tr("把这张卡封好寄出 🎴")),
       ],
     );
   }
@@ -983,9 +984,9 @@ class WritePageState extends State<WritePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('现在的感觉像什么？', style: TextStyle(fontFamily: kFontFamily, fontSize: 20, color: AppColors.ink)),
+          Text(tr("现在的感觉像什么？"), style: TextStyle(fontFamily: kFontFamily, fontSize: 20, color: AppColors.ink)),
           const SizedBox(height: 4),
-          const Text('不用把它说清楚。点几个有共鸣的比喻，或者自己写一个。', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(tr("不用把它说清楚。点几个有共鸣的比喻，或者自己写一个。"), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 14),
           Container(
             width: double.infinity,
@@ -993,7 +994,7 @@ class WritePageState extends State<WritePage> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: const Color(0xFFF4ECE0), borderRadius: BorderRadius.circular(12)),
             child: _selectedTags.isEmpty
-                ? const Center(child: Text('（还没选标签，点下面的词或点「随机来一组」）', style: TextStyle(fontSize: 12, color: Color(0xFFAA9A88))))
+                ? Center(child: Text(tr("（还没选标签，点下面的词或点「随机来一组」）"), style: TextStyle(fontSize: 12, color: Color(0xFFAA9A88))))
                 : Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -1026,7 +1027,7 @@ class WritePageState extends State<WritePage> {
                 child: OutlinedButton.icon(
                   onPressed: _randomFeelings,
                   icon: const Icon(Icons.shuffle, size: 15),
-                  label: const Text('随机 3 个', style: TextStyle(fontSize: 12.5)),
+                  label: Text(tr("随机 3 个"), style: TextStyle(fontSize: 12.5)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.accent,
                     side: const BorderSide(color: Color(0x66B85C4A)),
@@ -1049,7 +1050,7 @@ class WritePageState extends State<WritePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text('换一批', style: TextStyle(fontSize: 12.5)),
+                child: Text(tr("换一批"), style: TextStyle(fontSize: 12.5)),
               ),
               const SizedBox(width: 6),
               OutlinedButton(
@@ -1060,7 +1061,7 @@ class WritePageState extends State<WritePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: Text(_showAllTags ? '收起' : '全部(${kFeelingTags.length})', style: const TextStyle(fontSize: 12.5)),
+                child: Text(_showAllTags ? tr("收起") : trp("全部({0})", [kFeelingTags.length]), style: const TextStyle(fontSize: 12.5)),
               ),
             ],
           ),
@@ -1103,15 +1104,15 @@ class WritePageState extends State<WritePage> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFD4C1A9)),
                   ),
-                  child: const Text('＋ 自己写一个', style: TextStyle(fontFamily: kFontFamily, fontSize: 13, color: AppColors.accent)),
+                  child: Text(tr("＋ 自己写一个"), style: TextStyle(fontFamily: kFontFamily, fontSize: 13, color: AppColors.accent)),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          _optionalExtraBox(toExtra: true, hint: '想补一句画面吗？比如「像下午三点阳光照在空教室桌上那种空」…（可不写）'),
+          _optionalExtraBox(toExtra: true, hint: tr("想补一句画面吗？比如「像下午三点阳光照在空教室桌上那种空」…（可不写）")),
           const SizedBox(height: 16),
-          _sendButton(label: '把这份感觉封好寄出 🫧'),
+          _sendButton(label: tr("把这份感觉封好寄出 🫧")),
         ],
       ),
     );
@@ -1166,9 +1167,9 @@ class WritePageState extends State<WritePage> {
           const SizedBox(height: 8),
           Row(
             children: [
-              _toolChip('📷 随手拍', () => _takePhoto(toExtra: toExtra)),
+              _toolChip(tr("📷 随手拍"), () => _takePhoto(toExtra: toExtra)),
               const SizedBox(width: 8),
-              _toolChip('🖼️ 从相册加图', () => _pickFromGallery(toExtra: toExtra)),
+              _toolChip(tr("🖼️ 从相册加图"), () => _pickFromGallery(toExtra: toExtra)),
             ],
           ),
         ],
@@ -1211,7 +1212,7 @@ class WritePageState extends State<WritePage> {
             }).toList(),
           ),
           const SizedBox(height: 8),
-          Text('点上方美图贴进信里，或点「相册插图」选自己手机里的照片', style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+          Text(tr("点上方美图贴进信里，或点「相册插图」选自己手机里的照片"), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
         ],
       ),
     );
@@ -1230,7 +1231,7 @@ class WritePageState extends State<WritePage> {
   }
 
   Widget _sendButton({String label = '封好寄出 📮'}) {
-    final unlockText = _unlockAt == null ? '⏳ 随时可拆（点此可设未来定时启封）' : '⏳ 封存至 ${fmtDate(_unlockAt!)} 启封';
+    final unlockText = _unlockAt == null ? tr("⏳ 随时可拆（点此可设未来定时启封）") : trp("⏳ 封存至 {0} 启封", [fmtDate(_unlockAt!)]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

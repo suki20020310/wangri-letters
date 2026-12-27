@@ -1,3 +1,5 @@
+import 'package:letters_app/l10n/strings.dart';
+import 'package:letters_app/data/cards_pool.dart';
 import 'dart:convert';
 
 class LetterReply {
@@ -193,12 +195,12 @@ class Letter {
 
   String get brief {
     if (kind == 'card') {
-      final prompt = (extra['card_prompt'] as String?) ?? '';
-      final userTexts = blocks.where((b) => b.type == 'text' && b.content.trim().isNotEmpty).map((b) => b.content.trim());
+      final prompt = displayCardPrompt(extra);
+      final base = displayCardTitle(extra) + ': ' + prompt;
+      final userTexts = blocks.where((b) => b.type == 'text' && b.content.trim().isNotEmpty).map((b) => b.content.trim()).toList();
       final userPart = userTexts.isNotEmpty ? userTexts.join(' ') : '';
-      final base = '【${extra['card_title'] ?? '灵感卡'}】$prompt';
-      final joined = userPart.isEmpty ? base : '$base — $userPart';
-      return joined.length > 60 ? '${joined.substring(0, 60)}…' : joined;
+      final joined = userPart.isEmpty ? base : base + ' — ' + userPart;
+      return joined.length > 60 ? joined.substring(0, 60) + '…' : joined;
     }
     if (kind == 'mood_piece') {
       final tags = (extra['tags'] as List?)?.cast<String>() ?? const [];
@@ -210,7 +212,7 @@ class Letter {
       if (b.type == 'text' && b.content.trim().isNotEmpty) {
         parts.add(b.content.trim());
       } else if (b.type == 'image') {
-        parts.add('［插图］');
+        parts.add(tr("［插图］"));
       }
     }
     final joined = parts.join(' ').replaceAll(RegExp(r'\s+'), ' ');
@@ -218,14 +220,14 @@ class Letter {
   }
 
   String get titleText {
-    if (kind == 'card') return (extra['card_title'] as String?) ?? '一张灵感卡';
+    if (kind == 'card') return displayCardTitle(extra);
     if (kind == 'mood_piece') {
       final tags = (extra['tags'] as List?)?.cast<String>() ?? const [];
       if (tags.isNotEmpty) {
-        final t = tags.take(2).join(' · ');
+        final t = localizedStoredTags(tags).take(2).join(' · ');
         return tags.length > 2 ? '$t …' : t;
       }
-      return '奇怪的感觉';
+      return tr("奇怪的感觉");
     }
     for (final b in blocks) {
       if (b.type == 'text' && b.content.trim().isNotEmpty) {
@@ -234,7 +236,7 @@ class Letter {
       }
     }
     final hasImg = blocks.any((b) => b.type == 'image');
-    return hasImg ? '一张随手拍下的瞬间' : '一封无字小信';
+    return hasImg ? tr("一张随手拍下的瞬间") : tr("一封无字小信");
   }
 
   Set<String> get imageNames =>

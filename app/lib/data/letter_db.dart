@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -78,40 +79,40 @@ class LetterDb {
     final seeds = <Letter>[
       Letter(
         id: 'seed_1', createdAt: now - 18 * day, moodIcon: '☕', moodText: '暖', tpl: 'cream',
-        blocks: const [
-          LetterBlock(type: 'text', content: '今天西安降温了，风从领口钻进来的时候，才真切地觉得冬天到了。'),
-          LetterBlock(type: 'text', content: '晚上回来泡了杯热茶，突然很想给以后的自己留几句话：别总把弦绷得那么紧，你已经比半年前从容多了。慢慢来，日子是一天一天过出来的。☕'),
+        blocks: [
+          LetterBlock(type: 'text', content: Lang.isEn ? "The temperature dropped in my town today, and the wind sneaking into my collar finally made winter feel real." : "今天西安降温了，风从领口钻进来的时候，才真切地觉得冬天到了。"),
+          LetterBlock(type: 'text', content: Lang.isEn ? "I made a cup of hot tea tonight and wanted to leave a note for my future self: don't keep your strings wound so tight. You've grown calmer than six months ago. Take it slow — days are lived one by one. ☕" : "晚上回来泡了杯热茶，突然很想给以后的自己留几句话：别总把弦绷得那么紧，你已经比半年前从容多了。慢慢来，日子是一天一天过出来的。☕"),
         ],
       ),
       Letter(
         id: 'seed_2', createdAt: now - 46 * day, moodIcon: '🌙', moodText: '夜', tpl: 'snowCard',
-        blocks: const [
-          LetterBlock(type: 'text', content: '翻到这张图的时候想起刚入冬那晚，街上刚亮起暖黄色的灯。'),
+        blocks: [
+          LetterBlock(type: 'text', content: Lang.isEn ? "Seeing this street of warm lights reminds me of that first winter night." : "翻到这张图的时候想起刚入冬那晚，街上刚亮起暖黄色的灯。"),
           LetterBlock(type: 'image', content: 'seed_paper_snow.jpg'),
-          LetterBlock(type: 'text', content: '如果你拆到这封信的时候，正为什么事焦虑，就先放下手机去喝口热水吧。天大的事，睡一觉、明天再拆它也不迟。🌙'),
+          LetterBlock(type: 'text', content: Lang.isEn ? "If you're anxious about something when you open this letter, put the phone down and drink some warm water first. Whatever it is can wait until you've slept on it. 🌙" : "如果你拆到这封信的时候，正为什么事焦虑，就先放下手机去喝口热水吧。天大的事，睡一觉、明天再拆它也不迟。🌙"),
         ],
       ),
       Letter(
         id: 'seed_3', createdAt: now - 128 * day, moodIcon: '☀️', moodText: '晴', tpl: 'cloudCard',
-        blocks: const [
-          LetterBlock(type: 'text', content: '初夏傍晚出去走了走，云大得不像话，像一团团刚弹好的棉花。'),
+        blocks: [
+          LetterBlock(type: 'text', content: Lang.isEn ? "I went for a walk on an early summer evening, and the clouds were huge — like freshly fluffed cotton." : "初夏傍晚出去走了走，云大得不像话，像一团团刚弹好的棉花。"),
           LetterBlock(type: 'image', content: 'seed_paper_cloud.jpg'),
-          LetterBlock(type: 'text', content: '突然在想，一年后的我会变成什么样呢？是不是已经顺利毕业，去了想去的地方上班？希望那时候的你，还能保留现在这份抬头看云的心情。✨'),
+          LetterBlock(type: 'text', content: Lang.isEn ? "I wonder what I'll be like a year from now? Maybe graduated and working somewhere I love? I hope you still keep this habit of looking up at the clouds. ✨" : "突然在想，一年后的我会变成什么样呢？是不是已经顺利毕业，去了想去的地方上班？希望那时候的你，还能保留现在这份抬头看云的心情。✨"),
         ],
       ),
       Letter(
         id: 'seed_4', createdAt: now - 275 * day, moodIcon: '🍃', moodText: '风', tpl: 'plain',
-        blocks: const [
-          LetterBlock(type: 'text', content: '无意间记一笔小事：今天下午终于把手头卡住很久的一个小问题调通了。那一瞬间的快乐特别干净，只想出去跑两圈。🥹'),
-          LetterBlock(type: 'text', content: '记下来是想提醒以后的自己：你不是一直不行，你只是有时候暂时还没绕到答案面前。再试一次，说不定就通了呢。'),
+        blocks: [
+          LetterBlock(type: 'text', content: Lang.isEn ? "A small note: today I finally solved a stubborn little problem that had blocked me for ages. Pure joy. 🥹" : "无意间记一笔小事：今天下午终于把手头卡住很久的一个小问题调通了。那一瞬间的快乐特别干净，只想出去跑两圈。🥹"),
+          LetterBlock(type: 'text', content: Lang.isEn ? "Writing this to remind my future self: you're not incapable — you just haven't found your way around to the answer yet. Try once more, and it might click." : "记下来是想提醒以后的自己：你不是一直不行，你只是有时候暂时还没绕到答案面前。再试一次，说不定就通了呢。"),
         ],
       ),
       Letter(
         id: 'seed_5', createdAt: now - 412 * day, moodIcon: '✨', moodText: '闪光', tpl: 'cream',
-        blocks: const [
-          LetterBlock(type: 'text', content: '这是很久以前的一个冬天写的信。那时候窗外也很冷，屋里暖洋洋的，泡了热饮，窗台上的白玫瑰开得正好。'),
+        blocks: [
+          LetterBlock(type: 'text', content: Lang.isEn ? "Written on a long-ago winter day. It was cold outside and warm inside; the white roses on the windowsill were in full bloom." : "这是很久以前的一个冬天写的信。那时候窗外也很冷，屋里暖洋洋的，泡了热饮，窗台上的白玫瑰开得正好。"),
           LetterBlock(type: 'image', content: 'seed_paper_window.jpg'),
-          LetterBlock(type: 'text', content: '愿你打开这封信的这一天，也有这样一扇温暖的窗户。❤️'),
+          LetterBlock(type: 'text', content: Lang.isEn ? "May the day you open this letter have a warm window of its own like this. ❤️" : "愿你打开这封信的这一天，也有这样一扇温暖的窗户。❤️"),
         ],
       ),
     ];
@@ -322,14 +323,14 @@ class LetterDb {
     final cacheDir = await getTemporaryDirectory();
     final now = DateTime.now();
     final stamp = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
-    final outFile = File(p.join(cacheDir.path, '往日来信_备份_$stamp.zip'));
+    final outFile = File(p.join(cacheDir.path, 'wangri_backup_$stamp.zip'));
     await outFile.writeAsBytes(zipData, flush: true);
 
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(outFile.path)],
-        subject: '往日来信备份',
-        text: '往日来信的全部信件与插图备份包（请妥善保存在网盘或电脑中）',
+        subject: tr("往日来信备份"),
+        text: tr("往日来信的全部信件与插图备份包（请妥善保存在网盘或电脑中）"),
       ),
     );
     return outFile.path;
@@ -350,7 +351,7 @@ class LetterDb {
     }
 
     if (lettersRaw.isEmpty) {
-      throw const FormatException('压缩包里没有找到 letters.json，不是有效的往日来信备份');
+      throw FormatException(tr("压缩包里没有找到 letters.json，不是有效的往日来信备份"));
     }
 
     for (final f in imgFiles) {

@@ -1,3 +1,5 @@
+**[English README](README_EN.md)** | **简体中文**
+
 # 往日来信 · WangRi Letters
 
 > **在原子化的社会里，鼓励每个人安静地和自己对话，从自我与时光中汲取力量。**

@@ -1,3 +1,4 @@
+import 'package:letters_app/l10n/strings.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -92,7 +93,7 @@ class _BoxPageState extends State<BoxPage> {
     final lower = q.toLowerCase();
     if (l.titleText.toLowerCase().contains(lower)) return true;
     if (l.brief.toLowerCase().contains(lower)) return true;
-    if (l.moodText.toLowerCase().contains(lower)) return true;
+    if (l.moodText.toLowerCase().contains(lower) || moodLabel(l.moodIcon, l.moodText).toLowerCase().contains(lower)) return true;
     for (final b in l.blocks) {
       if (b.type == 'text' && b.content.toLowerCase().contains(lower)) return true;
     }
@@ -134,9 +135,9 @@ class _BoxPageState extends State<BoxPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('挑一个喜欢的邮箱', style: TextStyle(fontFamily: kFontFamily, fontSize: 23, color: AppColors.ink)),
+                Text(tr("挑一个喜欢的邮箱"), style: TextStyle(fontFamily: kFontFamily, fontSize: 23, color: AppColors.ink)),
                 const SizedBox(height: 4),
-                const Text('以后寄出的信，都会飞进你挑的这只邮筒里', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                Text(tr("以后寄出的信，都会飞进你挑的这只邮筒里"), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
                 const SizedBox(height: 14),
                 GridView.count(
                   crossAxisCount: 2,
@@ -151,7 +152,7 @@ class _BoxPageState extends State<BoxPage> {
                       onTap: () {
                         Navigator.pop(ctx);
                         _updateSetting('mailbox_skin', skin.id);
-                        _toast('已换上「${skin.name}」📮');
+                        _toast(trp("已换上「{0}」📮", [skin.displayName]));
                       },
                       child: Container(
                         padding: const EdgeInsets.all(12),
@@ -165,9 +166,9 @@ class _BoxPageState extends State<BoxPage> {
                             const SizedBox(height: 4),
                             MailboxArt(skinId: skin.id, width: 130, height: 105),
                             const SizedBox(height: 6),
-                            Text(skin.name, style: TextStyle(fontFamily: kFontFamily, fontSize: 15, fontWeight: selected ? FontWeight.w600 : FontWeight.normal, color: selected ? AppColors.accent : AppColors.ink)),
+                            Text(skin.displayName, style: TextStyle(fontFamily: kFontFamily, fontSize: 15, fontWeight: selected ? FontWeight.w600 : FontWeight.normal, color: selected ? AppColors.accent : AppColors.ink)),
                             const SizedBox(height: 3),
-                            Text(skin.desc, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.35)),
+                            Text(skin.displayDesc, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.35)),
                           ],
                         ),
                       ),
@@ -179,6 +180,28 @@ class _BoxPageState extends State<BoxPage> {
           ),
         );
       },
+    );
+  }
+
+  Widget _langChip(StateSetter setSheetState, String pref, String label) {
+    final active = Lang.appLangPref == pref;
+    return Expanded(
+      child: OutlinedButton(
+        onPressed: () async {
+          Lang.applyPref(pref);
+          setSheetState(() {});
+          await _updateSetting('app_lang', pref);
+          setSheetState(() {});
+        },
+        style: OutlinedButton.styleFrom(
+          backgroundColor: active ? const Color(0xFFFBE9E4) : const Color(0xFFFFFDF8),
+          side: BorderSide(color: active ? AppColors.accent : AppColors.line),
+          foregroundColor: active ? AppColors.accent : const Color(0xFF6B5B4C),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: Text(label, style: const TextStyle(fontSize: 12)),
+      ),
     );
   }
 
@@ -199,13 +222,28 @@ class _BoxPageState extends State<BoxPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('邮箱显隐与备份', style: TextStyle(fontFamily: kFontFamily, fontSize: 22, color: AppColors.ink)),
+                    Text(tr("邮箱显隐与备份"), style: TextStyle(fontFamily: kFontFamily, fontSize: 22, color: AppColors.ink)),
                     const SizedBox(height: 12),
-                    SwitchListTile(
+                                        Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(tr("语言"), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                    Row(
+                      children: [
+                        _langChip(setSheetState, 'system', Lang.isEn ? 'System' : '跟随系统'),
+                        const SizedBox(width: 8),
+                        _langChip(setSheetState, 'zh', '中文'),
+                        const SizedBox(width: 8),
+                        _langChip(setSheetState, 'en', 'English'),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Divider(height: 20, color: AppColors.line),
+SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: AppColors.accent,
-                      title: const Text('信封外显示内容摘要', style: TextStyle(fontSize: 15)),
-                      subtitle: const Text('关掉就是封口真信封：只露邮票、邮戳和日期，看不到写了啥', style: TextStyle(fontSize: 12)),
+                      title: Text(tr("信封外显示内容摘要"), style: TextStyle(fontSize: 15)),
+                      subtitle: Text(tr("关掉就是封口真信封：只露邮票、邮戳和日期，看不到写了啥"), style: TextStyle(fontSize: 12)),
                       value: brief,
                       onChanged: (v) {
                         setSheetState(() {});
@@ -215,8 +253,8 @@ class _BoxPageState extends State<BoxPage> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: AppColors.accent,
-                      title: const Text('显示被藏起来的信', style: TextStyle(fontSize: 15)),
-                      subtitle: const Text('点开单封信菜单里的「藏起来」后，平时不会出现在邮箱里', style: TextStyle(fontSize: 12)),
+                      title: Text(tr("显示被藏起来的信"), style: TextStyle(fontSize: 15)),
+                      subtitle: Text(tr("点开单封信菜单里的「藏起来」后，平时不会出现在邮箱里"), style: TextStyle(fontSize: 12)),
                       value: hidden,
                       onChanged: (v) {
                         setSheetState(() {});
@@ -224,16 +262,16 @@ class _BoxPageState extends State<BoxPage> {
                       },
                     ),
                     const Divider(height: 24, color: AppColors.line),
-                    const Text('随缘拆信 · 发酵天数阈值', style: TextStyle(fontSize: 15, color: AppColors.ink)),
+                    Text(tr("随缘拆信 · 发酵天数阈值"), style: TextStyle(fontSize: 15, color: AppColors.ink)),
                     const SizedBox(height: 4),
-                    const Text('优先从写满设定天数的信里随机抽，让心事沉淀一下再重逢', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(tr("优先从写满设定天数的信里随机抽，让心事沉淀一下再重逢"), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       children: [0, 3, 7, 30].map((d) {
                         final active = minDays == d;
                         return ChoiceChip(
-                          label: Text(d == 0 ? '不限天数' : '满 $d 天', style: TextStyle(fontSize: 12.5, color: active ? Colors.white : AppColors.ink)),
+                          label: Text(d == 0 ? tr("不限天数") : trp("满 {0} 天", [d]), style: TextStyle(fontSize: 12.5, color: active ? Colors.white : AppColors.ink)),
                           selected: active,
                           selectedColor: AppColors.accent,
                           backgroundColor: const Color(0xFFF3EBDD),
@@ -247,7 +285,7 @@ class _BoxPageState extends State<BoxPage> {
                       }).toList(),
                     ),
                     const Divider(height: 26, color: AppColors.line),
-                    const Text('数据备份（建议定期存一份到网盘或电脑）', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    Text(tr("数据备份（建议定期存一份到网盘或电脑）"), style: TextStyle(fontSize: 13, color: AppColors.muted)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -258,7 +296,7 @@ class _BoxPageState extends State<BoxPage> {
                               _exportBackup();
                             },
                             icon: const Icon(Icons.upload_outlined, size: 18),
-                            label: const Text('导出备份包'),
+                            label: Text(tr("导出备份包")),
                             style: OutlinedButton.styleFrom(foregroundColor: AppColors.accent, side: const BorderSide(color: AppColors.accent), padding: const EdgeInsets.symmetric(vertical: 11)),
                           ),
                         ),
@@ -270,7 +308,7 @@ class _BoxPageState extends State<BoxPage> {
                               _restoreBackup();
                             },
                             icon: const Icon(Icons.download_outlined, size: 18),
-                            label: const Text('从备份恢复'),
+                            label: Text(tr("从备份恢复")),
                             style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF6B5B4C), side: const BorderSide(color: AppColors.line), padding: const EdgeInsets.symmetric(vertical: 11)),
                           ),
                         ),
@@ -304,13 +342,13 @@ class _BoxPageState extends State<BoxPage> {
                   children: [
                     Text(current.titleText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: kFontFamily, fontSize: 20, color: AppColors.ink)),
                     const SizedBox(height: 4),
-                    Text('写于 ${fmtDate(letter.createdAt)} · 写于 ${diffDays(letter.createdAt)} 天前', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(trp("写于 {0} · 写于 {1} 天前", [fmtDate(letter.createdAt), diffDays(letter.createdAt)]), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: AppColors.accent,
-                      title: const Text('星标收藏这封信', style: TextStyle(fontSize: 15)),
-                      subtitle: const Text('方便以后在邮箱里一键筛选出最珍贵的几封', style: TextStyle(fontSize: 12)),
+                      title: Text(tr("星标收藏这封信"), style: TextStyle(fontSize: 15)),
+                      subtitle: Text(tr("方便以后在邮箱里一键筛选出最珍贵的几封"), style: TextStyle(fontSize: 12)),
                       value: current.isStarred,
                       onChanged: (v) async {
                         final updated = current.withExtraPatch({'is_starred': v});
@@ -324,8 +362,8 @@ class _BoxPageState extends State<BoxPage> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: AppColors.accent,
-                      title: const Text('允许在「随缘拆信」中被抽中', style: TextStyle(fontSize: 15)),
-                      subtitle: const Text('关掉后这封信只安静收在邮箱，随机拆绝不会抽到它', style: TextStyle(fontSize: 12)),
+                      title: Text(tr("允许在「随缘拆信」中被抽中"), style: TextStyle(fontSize: 15)),
+                      subtitle: Text(tr("关掉后这封信只安静收在邮箱，随机拆绝不会抽到它"), style: TextStyle(fontSize: 12)),
                       value: current.allowRandom,
                       onChanged: (v) async {
                         final updated = current.copyWith(allowRandom: v);
@@ -339,8 +377,8 @@ class _BoxPageState extends State<BoxPage> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       activeThumbColor: AppColors.accent,
-                      title: const Text('把这封信藏起来', style: TextStyle(fontSize: 15)),
-                      subtitle: const Text('平时不在邮箱信封堆里显示（也不会被随机拆到）', style: TextStyle(fontSize: 12)),
+                      title: Text(tr("把这封信藏起来"), style: TextStyle(fontSize: 15)),
+                      subtitle: Text(tr("平时不在邮箱信封堆里显示（也不会被随机拆到）"), style: TextStyle(fontSize: 12)),
                       value: current.isHidden,
                       onChanged: (v) async {
                         final updated = current.copyWith(isHidden: v);
@@ -350,7 +388,7 @@ class _BoxPageState extends State<BoxPage> {
                         if (ctx.mounted) Navigator.pop(ctx);
                         _reload();
                         widget.onChanged();
-                        if (v) _toast('已把这封信收进暗格（右上角 ⚙️ 可重新显示）');
+                        if (v) _toast(tr("已把这封信收进暗格（右上角 ⚙️ 可重新显示）"));
                       },
                     ),
                     const Divider(height: 20, color: AppColors.line),
@@ -360,7 +398,7 @@ class _BoxPageState extends State<BoxPage> {
                         _confirmDelete(letter);
                       },
                       icon: const Icon(Icons.delete_outline, color: AppColors.accent, size: 20),
-                      label: const Text('删除这封信', style: TextStyle(color: AppColors.accent)),
+                      label: Text(tr("删除这封信"), style: TextStyle(color: AppColors.accent)),
                     ),
                   ],
                 ),
@@ -378,11 +416,11 @@ class _BoxPageState extends State<BoxPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('删掉这封信？', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
-        content: const Text('删掉后就不能再打开了。舍不得的话建议先导出备份。', style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
+        title: Text(tr("删掉这封信？"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+        content: Text(tr("删掉后就不能再打开了。舍不得的话建议先导出备份。"), style: TextStyle(fontSize: 14, height: 1.6, color: Color(0xFF6F6051))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('留着', style: TextStyle(color: AppColors.muted))),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white), child: const Text('确认删除')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr("留着"), style: TextStyle(color: AppColors.muted))),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white), child: Text(tr("确认删除"))),
         ],
       ),
     );
@@ -397,9 +435,9 @@ class _BoxPageState extends State<BoxPage> {
     setState(() => _busyBackup = true);
     try {
       await LetterDb.exportAndShareBackup();
-      _toast('备份包已生成，可在分享面板发送到微信或网盘 📦');
+      _toast(tr("备份包已生成，可在分享面板发送到微信或网盘 📦"));
     } catch (e) {
-      _toast('导出失败：$e');
+      _toast(trp("导出失败：{0}", [e]));
     } finally {
       if (mounted) setState(() => _busyBackup = false);
     }
@@ -414,7 +452,7 @@ class _BoxPageState extends State<BoxPage> {
         final added = await LetterDb.importFromZipBytes(bytes);
         await _reload();
         widget.onChanged();
-        _toast('恢复完成：新增 $added 封信（原有信件未动）');
+        _toast(trp("恢复完成：新增 {0} 封信（原有信件未动）", [added]));
       }
     } catch (e) {
       _toast('恢复失败：${e.toString().replaceAll('FormatException: ', '')}');
@@ -449,9 +487,9 @@ class _BoxPageState extends State<BoxPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('我的邮箱', style: TextStyle(fontFamily: kFontFamily, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 2)),
+                  Text(tr("我的邮箱"), style: TextStyle(fontFamily: kFontFamily, fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: 2)),
                   const SizedBox(height: 4),
-                  Text('${skin.name} · 共收着 ${_letters.length} 封信', style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                  Text(trp("{0} · 共收着 {1} 封信", [skin.displayName, _letters.length]), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                 ],
               ),
               Row(
@@ -465,7 +503,7 @@ class _BoxPageState extends State<BoxPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
-                    child: const Text('换邮箱 🎨', style: TextStyle(fontSize: 12)),
+                    child: Text(tr("换邮箱 🎨"), style: TextStyle(fontSize: 12)),
                   ),
                   const SizedBox(width: 6),
                   OutlinedButton(
@@ -496,9 +534,9 @@ class _BoxPageState extends State<BoxPage> {
               children: [
                 MailboxArt(skinId: _skinId, width: 205, height: 172),
                 const SizedBox(height: 4),
-                Text('「${skin.name}」', style: const TextStyle(fontFamily: kFontFamily, fontSize: 19, color: AppColors.ink)),
+                Text('「${skin.displayName}」', style: const TextStyle(fontFamily: kFontFamily, fontSize: 19, color: AppColors.ink)),
                 const SizedBox(height: 4),
-                Text(skin.desc, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                Text(skin.displayDesc, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -506,8 +544,8 @@ class _BoxPageState extends State<BoxPage> {
                   alignment: WrapAlignment.center,
                   children: [
                     _statChip('可随缘拆 $drawEligibleCount 封${_drawMinDays > 0 ? ' (≥$_drawMinDays天)' : ''}', const Color(0xFFF3E6D2)),
-                    if (lockedCount > 0) _statChip('定时封存 $lockedCount 封', const Color(0xFFF6E3DC)),
-                    if (hiddenCount > 0) _statChip('藏起 $hiddenCount 封', const Color(0xFFECE6DC)),
+                    if (lockedCount > 0) _statChip(trp("定时封存 {0} 封", [lockedCount]), const Color(0xFFF6E3DC)),
+                    if (hiddenCount > 0) _statChip(trp("藏起 {0} 封", [hiddenCount]), const Color(0xFFECE6DC)),
                   ],
                 ),
               ],
@@ -530,7 +568,7 @@ class _BoxPageState extends State<BoxPage> {
                   children: [
                     Icon(_showBrief ? Icons.visibility_outlined : Icons.mark_email_unread_outlined, size: 16, color: _showBrief ? AppColors.accent : const Color(0xFF7B6855)),
                     const SizedBox(width: 6),
-                    Text(_showBrief ? '当前：信封外可见摘要（点我换成封口模式）' : '当前：封口真信封（点我可看摘要）', style: TextStyle(fontSize: 12, color: _showBrief ? AppColors.accent : const Color(0xFF7B6855))),
+                    Text(_showBrief ? tr("当前：信封外可见摘要（点我换成封口模式）") : tr("当前：封口真信封（点我可看摘要）"), style: TextStyle(fontSize: 12, color: _showBrief ? AppColors.accent : const Color(0xFF7B6855))),
                   ],
                 ),
               ),
@@ -553,7 +591,7 @@ class _BoxPageState extends State<BoxPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('邮箱里的信封', style: TextStyle(fontFamily: kFontFamily, fontSize: 16, color: Color(0xFF6F5B48))),
+                      Text(tr("邮箱里的信封"), style: TextStyle(fontFamily: kFontFamily, fontSize: 16, color: Color(0xFF6F5B48))),
                       Row(
                         children: [
                           GestureDetector(
@@ -578,7 +616,7 @@ class _BoxPageState extends State<BoxPage> {
                                 children: [
                                   Icon(Icons.search, size: 14, color: _showSearch ? AppColors.accent : AppColors.muted),
                                   const SizedBox(width: 3),
-                                  Text(_showSearch ? '收起' : '搜索', style: TextStyle(fontSize: 11, color: _showSearch ? AppColors.accent : AppColors.muted)),
+                                  Text(_showSearch ? tr("收起") : tr("搜索"), style: TextStyle(fontSize: 11, color: _showSearch ? AppColors.accent : AppColors.muted)),
                                 ],
                               ),
                             ),
@@ -609,7 +647,7 @@ class _BoxPageState extends State<BoxPage> {
                                 },
                               )
                             : null,
-                        hintText: '搜索信件文字、心情、标签或回信…',
+                        hintText: tr("搜索信件文字、心情、标签或回信…"),
                         hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFFB7A794)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.line)),
@@ -624,13 +662,13 @@ class _BoxPageState extends State<BoxPage> {
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      _filterChip('all', '全部'),
-                      _filterChip('starred', '⭐ 收藏'),
-                      _filterChip('letter', '✍️ 信件'),
-                      _filterChip('card', '🎴 灵感卡'),
-                      _filterChip('mood_piece', '🫧 感觉'),
-                      if (lockedCount > 0) _filterChip('locked', '⏳ 定时信'),
-                      _filterChip('has_image', '🖼️ 有图'),
+                      _filterChip('all', tr("全部")),
+                      _filterChip('starred', tr("⭐ 收藏")),
+                      _filterChip('letter', tr("✍️ 信件")),
+                      _filterChip('card', tr("🎴 灵感卡")),
+                      _filterChip('mood_piece', tr("🫧 感觉")),
+                      if (lockedCount > 0) _filterChip('locked', tr("⏳ 定时信")),
+                      _filterChip('has_image', tr("🖼️ 有图")),
                     ],
                   ),
                 ),
@@ -640,8 +678,8 @@ class _BoxPageState extends State<BoxPage> {
                     padding: const EdgeInsets.symmetric(vertical: 30),
                     child: Text(
                       (_query.isNotEmpty || _filterKind != 'all')
-                          ? '没有符合当前筛选条件的信\n换个关键词或点「全部」看看吧'
-                          : (hiddenCount > 0 ? '信封都收进暗格里啦\n右上角 ⚙️ 打开「显示被藏起来的信」就能看到' : '邮箱还空着\n去「写信」页写一句、抽张卡或者随手拍张照吧'),
+                          ? tr("没有符合当前筛选条件的信\n换个关键词或点「全部」看看吧")
+                          : (hiddenCount > 0 ? tr("信封都收进暗格里啦\n右上角 ⚙️ 打开「显示被藏起来的信」就能看到") : tr("邮箱还空着\n去「写信」页写一句、抽张卡或者随手拍张照吧")),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontFamily: kFontFamily, fontSize: 15, color: AppColors.muted, height: 1.8),
                     ),
@@ -686,17 +724,17 @@ class _BoxPageState extends State<BoxPage> {
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.paper,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text('这封信还在时间胶囊里 ⏳', style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
+          title: Text(tr("这封信还在时间胶囊里 ⏳"), style: TextStyle(fontFamily: kFontFamily, color: AppColors.ink)),
           content: Text(
-            '约定在 ${fmtDate(letter.unlockAt!)} 启封（还差 ${letter.daysUntilUnlock} 天）。\n要留给那天的自己，还是现在就提前拆开？',
+            trp("约定在 {0} 启封（还差 {1} 天）。\n要留给那天的自己，还是现在就提前拆开？", [fmtDate(letter.unlockAt!), letter.daysUntilUnlock]),
             style: const TextStyle(fontSize: 14, height: 1.65, color: Color(0xFF6F6051)),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('提前拆封', style: TextStyle(color: AppColors.muted))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr("提前拆封"), style: TextStyle(color: AppColors.muted))),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, false),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.accent, foregroundColor: Colors.white),
-              child: const Text('留给那天'),
+              child: Text(tr("留给那天")),
             ),
           ],
         ),
@@ -801,7 +839,7 @@ class _BoxPageState extends State<BoxPage> {
                                 SizedBox(
                                   width: 30, height: 40,
                                   child: IconButton(
-                                    tooltip: '信封设置',
+                                    tooltip: tr("信封设置"),
                                     padding: EdgeInsets.zero,
                                     onPressed: () => _openLetterMenu(letter),
                                     icon: const Icon(Icons.more_vert, size: 19, color: AppColors.muted),
@@ -816,14 +854,14 @@ class _BoxPageState extends State<BoxPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    '⏳ 定时信 · 封存至 ${fmtDate(letter.unlockAt!)}',
+                                    trp("⏳ 定时信 · 封存至 {0}", [fmtDate(letter.unlockAt!)]),
                                     style: const TextStyle(fontFamily: kFontFamily, fontSize: 16, color: AppColors.accent, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                   decoration: BoxDecoration(color: const Color(0xFFFBE9E4), borderRadius: BorderRadius.circular(10)),
-                                  child: Text('还差 ${letter.daysUntilUnlock} 天', style: const TextStyle(fontSize: 11, color: AppColors.accent)),
+                                  child: Text(trp("还差 {0} 天", [letter.daysUntilUnlock]), style: const TextStyle(fontSize: 11, color: AppColors.accent)),
                                 ),
                               ],
                             ),
@@ -844,7 +882,7 @@ class _BoxPageState extends State<BoxPage> {
                                 Container(
                                   width: 24, height: 24,
                                   decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFB44335)),
-                                  child: const Center(child: Text('往', style: TextStyle(fontFamily: kFontFamily, fontSize: 11, color: Color(0xFFF7DFD6)))),
+                                  child: Center(child: Text(tr("往"), style: TextStyle(fontFamily: kFontFamily, fontSize: 11, color: Color(0xFFF7DFD6)))),
                                 ),
                               ],
                             ),
@@ -858,14 +896,14 @@ class _BoxPageState extends State<BoxPage> {
                                   Text(fmtDate(letter.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
                                   if (letter.replies.isNotEmpty) ...[
                                     const SizedBox(width: 8),
-                                    Text('💬 ${letter.replies.length} 条回信', style: const TextStyle(fontSize: 11, color: AppColors.accent)),
+                                    Text(trp("💬 {0} 条回信", [letter.replies.length]), style: const TextStyle(fontSize: 11, color: AppColors.accent)),
                                   ],
                                 ],
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(color: const Color(0xFFF3EADB), borderRadius: BorderRadius.circular(9)),
-                                child: Text('写于 ${diffDays(letter.createdAt)} 天前', style: const TextStyle(fontSize: 10.5, color: Color(0xFF8A6A4D))),
+                                child: Text(trp("写于 {0} 天前", [diffDays(letter.createdAt)]), style: const TextStyle(fontSize: 10.5, color: Color(0xFF8A6A4D))),
                               ),
                             ],
                           ),
